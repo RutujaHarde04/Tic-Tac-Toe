@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tic Tac Toe</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      background: #f0f4f8;
+      color: #333;
+    }
+    h1 {
+      margin-top: 20px;
+      color: #1a73e8;
+    }
+    .board {
+      display: grid;
+      grid-template-columns: repeat(3, 100px);
+      grid-gap: 10px;
+      justify-content: center;
+      margin: 30px auto;
+    }
+    .cell {
+      width: 100px;
+      height: 100px;
+      background: #fff;
+      border-radius: 10px;
+      font-size: 2.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    .cell img {
+      width: 70px;
+      height: 70px;
+    }
+    .cell:hover {
+      background: #e3f2fd;
+    }
+    .status {
+      font-size: 1.2rem;
+      margin: 20px 0;
+    }
+    button {
+      padding: 10px 20px;
+      background: #1a73e8;
+      border: none;
+      color: white;
+      font-size: 1rem;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #155ab6;
+    }
+  </style>
+</head>
+<body>
+  <h1>Tic Tac Toe 🎮</h1>
+  <p class="status" id="status">Player 1's Turn</p>
+  <div class="board" id="board"></div>
+  <button onclick="resetGame()">Reset Game</button>
+
+  <script>
+    const boardElement = document.getElementById("board");
+    const statusElement = document.getElementById("status");
+    let board = Array(9).fill(null);
+    let currentPlayer = "Player 1"; // Player 1 starts
+    let gameOver = false;
+
+    const winningCombinations = [
+      [0,1,2], [3,4,5], [6,7,8],
+      [0,3,6], [1,4,7], [2,5,8],
+      [0,4,8], [2,4,6]
+    ];
+
+    const playerSymbols = {
+      "Player 1": "x.png", // Local X image
+      "Player 2": "o.png"  // Local O image
+    };
+
+    // create cells dynamically
+    boardElement.innerHTML = "";
+    board.forEach((_, i) => {
+      const cell = document.createElement("div");
+      cell.classList.add("cell");
+      cell.addEventListener("click", () => makeMove(i));
+      boardElement.appendChild(cell);
+    });
+
+    function makeMove(index) {
+      if (board[index] || gameOver) return;
+
+      board[index] = currentPlayer;
+      const img = document.createElement("img");
+      img.src = playerSymbols[currentPlayer];
+      boardElement.children[index].appendChild(img);
+
+      if (checkWinner(currentPlayer)) {
+        alert(`🎉 ${currentPlayer} Wins!`);
+        gameOver = true;
+        return;
+      }
+
+      if (board.every(cell => cell)) {
+        alert("🤝 It's a Draw!");
+        gameOver = true;
+        return;
+      }
+
+      currentPlayer = currentPlayer === "Player 1" ? "Player 2" : "Player 1";
+      statusElement.innerText = `${currentPlayer}'s Turn`;
+    }
+
+    function checkWinner(player) {
+      return winningCombinations.some(combo =>
+        combo.every(index => board[index] === player)
+      );
+    }
+
+    function resetGame() {
+      board.fill(null);
+      gameOver = false;
+      currentPlayer = "Player 1";
+      statusElement.innerText = `${currentPlayer}'s Turn`;
+      [...boardElement.children].forEach(cell => cell.innerHTML = "");
+    }
+  </script>
+</body>
+</html>
